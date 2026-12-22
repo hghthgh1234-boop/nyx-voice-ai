@@ -35,26 +35,36 @@ export async function callAIProvider({
   const customModel = process.env.AI_MODEL?.trim();
 
   if (provider === "gemini") {
-    const model = customModel || "gemini-2.5-flash";
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        system_instruction: { parts: [{ text: systemPrompt }] },
-        contents: messages.map((m) => ({
-          role: m.role === "assistant" ? "model" : "user",
-          parts: [{ text: m.content }],
-        })),
-        generationConfig: { temperature, maxOutputTokens: 700 },
-      }),
-    });
-    if (!res.ok) {
+    const candidates = customModel
+      ? [customModel]
+      : ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.7-flash"];
+
+    let lastError = "";
+    for (const model of candidates) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          system_instruction: { parts: [{ text: systemPrompt }] },
+          contents: messages.map((m) => ({
+            role: m.role === "assistant" ? "model" : "user",
+            parts: [{ text: m.content }],
+          })),
+          generationConfig: { temperature, maxOutputTokens: 700 },
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        return data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      }
       const errText = await res.text();
-      throw new Error(`Gemini API error (${res.status}): ${errText}`);
+      lastError = `Gemini API error (${res.status}): ${errText}`;
+      if (res.status !== 404) {
+        throw new Error(lastError);
+      }
     }
-    const data = await res.json();
-    return data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    throw new Error(lastError);
   }
 
   if (provider === "anthropic") {
