@@ -10,7 +10,7 @@ function detectProvider(apiKey: string): Provider {
   if (explicit && ["openai", "gemini", "groq", "openrouter", "anthropic"].includes(explicit)) {
     return explicit;
   }
-  if (apiKey.startsWith("AIza")) return "gemini";
+  if (apiKey.startsWith("AIza") || apiKey.startsWith("AQ.")) return "gemini";
   if (apiKey.startsWith("gsk_")) return "groq";
   if (apiKey.startsWith("sk-ant-")) return "anthropic";
   if (apiKey.startsWith("sk-or-")) return "openrouter";
@@ -35,7 +35,7 @@ export async function callAIProvider({
   const customModel = process.env.AI_MODEL?.trim();
 
   if (provider === "gemini") {
-    const model = customModel || "gemini-2.0-flash";
+    const model = customModel || "gemini-2.5-flash";
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
     const res = await fetch(url, {
       method: "POST",

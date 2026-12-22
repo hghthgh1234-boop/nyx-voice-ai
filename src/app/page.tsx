@@ -63,10 +63,14 @@ export default function HomePage() {
           newMemories?: Array<{ content: string; category: MemoryCategory }>;
           pendingAction?: PendingAction | null;
           error?: string;
+          details?: string;
         };
 
         const reply =
-          data.reply || data.error || "Signal interference. Try saying that again.";
+          data.reply ||
+          (data.error
+            ? `${data.error}${data.details ? ` (${data.details.slice(0, 120)})` : ""}`
+            : "Signal interference. Try saying that again.");
         addMessage({ role: "assistant", content: reply });
 
         if (data.newMemories?.length) {
