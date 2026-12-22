@@ -1,26 +1,136 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #030308;
+  --foreground: #e8f0ff;
+  --nyx-indigo: #1e1b4b;
+  --nyx-blue: #00d4ff;
+  --nyx-violet: #a855f7;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html,
+body {
+  background-color: #030308;
+  color: #e8f0ff;
+  overscroll-behavior-y: contain;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Subtle holographic ambient backdrop */
+.nyx-backdrop {
+  background:
+    radial-gradient(circle at 50% 38%, rgba(49, 46, 129, 0.32) 0%, rgba(168, 85, 247, 0.08) 32%, rgba(3, 3, 8, 1) 70%);
+}
+
+/* GPU-only lightweight animations for budget Android devices */
+@keyframes nyx-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@keyframes nyx-spin-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes nyx-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.78;
+  }
+  50% {
+    transform: scale(1.045);
+    opacity: 1;
+  }
+}
+
+@keyframes nyx-neural-pulse {
+  0%,
+  100% {
+    transform: scale(0.96);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+
+.animate-nyx-spin {
+  animation: nyx-spin-slow 18s linear infinite;
+  will-change: transform;
+}
+
+.animate-nyx-spin-fast {
+  animation: nyx-spin-slow 5s linear infinite;
+  will-change: transform;
+}
+
+.animate-nyx-spin-reverse {
+  animation: nyx-spin-reverse 14s linear infinite;
+  will-change: transform;
+}
+
+.animate-nyx-breathe {
+  animation: nyx-breathe 4.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-nyx-neural {
+  animation: nyx-neural-pulse 1.3s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Low-resource mode overrides */
+.low-resource .backdrop-blur-md,
+.low-resource .backdrop-blur-xl {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.low-resource .animate-nyx-spin,
+.low-resource .animate-nyx-spin-reverse {
+  animation-duration: 30s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-nyx-spin,
+  .animate-nyx-spin-fast,
+  .animate-nyx-spin-reverse,
+  .animate-nyx-breathe,
+  .animate-nyx-neural {
+    animation: none !important;
+  }
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(3, 3, 8, 0.6);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(56, 189, 248, 0.28);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(168, 85, 247, 0.5);
 }
